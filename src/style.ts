@@ -45,6 +45,9 @@ export const CSS = `
 .phvr-more summary { cursor: pointer; color: var(--accent); margin-top: 2px; }
 .phvr-more[open] { display: flex; flex-direction: column; gap: 4px; }
 .phvr-url { font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; padding: 5px 7px; border-radius: 6px; background: var(--bg-900, rgba(0,0,0,.2)); border: 1px solid var(--border); overflow-wrap: anywhere; user-select: all; }
+.phvr-how { margin: 6px 0; }
+.phvr-asked { display: flex; align-items: flex-start; gap: 7px; margin: 6px 0; }
+.phvr-asked .phvr-dot { transform: none; margin-top: 6px; }
 .phvr-steps { margin: 6px 0; padding-left: 20px; list-style: decimal; }
 .phvr-steps li { margin: 2px 0; }
 .phvr-playlists { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0; }

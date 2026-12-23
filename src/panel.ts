@@ -122,6 +122,9 @@ export function mountPanel(el: HTMLElement, m: Model): () => void {
   })
   const connState = h('div', { class: 'phvr-state' })
   const retry = h('button', { class: 'phvr-link', type: 'button', onclick: () => m.retry() }, 'Try now')
+  // The countdown has a span of its own, so a second going by leaves "Try now" where the pointer is.
+  const countdown = h('span', { class: 'phvr-num' })
+  let connKey = ''
   conn.append(
     h('h3', {}, 'Headset'),
     h('div', { class: 'phvr-row' }, player, host),
@@ -135,7 +138,17 @@ export function mountPanel(el: HTMLElement, m: Model): () => void {
       host.value = m.cfg.host
     if (document.activeElement !== player)
       player.value = m.cfg.player
-    connBtn.textContent = l.kind === 'off' ? 'Connect' : 'Disconnect'
+    if (l.kind === 'retrying') {
+      const left = String(Math.max(1, Math.round((l.at - Date.now()) / 1000)))
+      if (countdown.textContent !== left)
+        countdown.textContent = left
+    }
+    const key = JSON.stringify([m.socketAvailable, l.kind, l.kind === 'retrying' ? l.error : '', m.cfg.player, m.cfg.host, m.cfg.port])
+    if (key === connKey)
+      return
+    connKey = key
+    // Not there yet: the button gives up the attempt, so it says so.
+    connBtn.textContent = l.kind === 'off' ? 'Connect' : l.kind === 'connected' ? 'Disconnect' : 'Cancel'
     connBtn.classList.toggle('phvr-primary', l.kind === 'off')
     connBtn.disabled = !m.socketAvailable
     host.disabled = !m.socketAvailable
@@ -152,7 +165,7 @@ export function mountPanel(el: HTMLElement, m: Model): () => void {
     else if (l.kind === 'connected')
       connState.append(dot('on'), `Connected to ${name} at ${m.cfg.host}`)
     else
-      connState.append(dot('bad'), `Can't reach ${name}: ${l.error.replace(/\.$/, '')}. Trying again in ${Math.max(1, Math.round((l.at - Date.now()) / 1000))} s. `, retry)
+      connState.append(dot('bad'), `Can't reach ${name}: ${l.error.replace(/\.$/, '')}. Trying again in `, countdown, ' s. ', retry)
   }
 
   // ─── What plays in the headset ──────────────────────────────────────────
@@ -324,6 +337,51 @@ export function mountPanel(el: HTMLElement, m: Model): () => void {
     return box
   }
 
+  // The steps, kept across redraws so it stays as the user left it. Open until the headset has asked once.
+  const stepList = h('ol', { class: 'phvr-steps' })
+  const stepTitle = h('summary', {})
+  const steps = h('details', { class: 'phvr-more phvr-how' }, stepTitle, stepList)
+  let stepsFor = ''
+  let stepsTouched = false
+  // 'toggle' also fires when the code opens or closes it; a click on the summary is the user.
+  stepTitle.addEventListener('click', () => {
+    stepsTouched = true
+  })
+  function renderSteps() {
+    const kind = m.cfg.player
+    if (kind !== stepsFor) {
+      stepsFor = kind
+      stepTitle.textContent = `How to open it in ${PLAYER_NAMES[kind]}`
+      stepList.replaceChildren(...(kind === 'heresphere'
+        ? [
+            h('li', {}, 'In HereSphere, open its web browser (the globe).'),
+            h('li', {}, 'Type the address above and open it. HereSphere shows your videos as its library; bookmark it.'),
+            h('li', {}, 'Play one there: its scripts load in HereSphere too, and with the headset connected above, playhound drives your device.'),
+          ]
+        : [
+            h('li', {}, 'In DeoVR, open its browser.'),
+            h('li', {}, 'Type the address above. DeoVR lists your videos; bookmark it.'),
+            h('li', {}, 'Play one there: with the headset connected above, playhound drives your device.'),
+          ]))
+    }
+    if (!stepsTouched)
+      steps.open = !m.lastVisit
+  }
+
+  // When the headset last asked: green while that was within the minute. Its own nodes, so the clock can move it on.
+  const askedDot = h('span', { class: 'phvr-dot phvr-off' })
+  const askedText = h('span', { class: 'phvr-muted' })
+  const asked = h('div', { class: 'phvr-asked' }, askedDot, askedText)
+  function renderAsked() {
+    const v = m.lastVisit
+    const cls = `phvr-dot ${v && Date.now() - v.at < 60_000 ? 'phvr-on' : 'phvr-off'}`
+    if (askedDot.className !== cls)
+      askedDot.className = cls
+    const t = v ? `The headset last asked ${ago(v.at)}, from ${v.remote.replace(/^::ffff:/, '')}.` : 'The headset hasn\'t asked yet.'
+    if (askedText.textContent !== t)
+      askedText.textContent = t
+  }
+
   let libKey = ''
   function renderLib() {
     // Only when something it shows changed: the status ticks every second, and a select being rebuilt would close.
@@ -355,23 +413,14 @@ export function mountPanel(el: HTMLElement, m: Model): () => void {
     what.value = m.cfg.shareWhat
     what.addEventListener('change', () => m.set('shareWhat', what.value))
     const n = m.sharedCount
-    const v = m.lastVisit
+    renderSteps()
+    renderAsked()
     libBody.replaceChildren(
       h('div', { class: 'phvr-row' }, h('span', { class: 'phvr-muted' }, 'Shares'), what, h('span', { class: 'phvr-muted phvr-num' }, n === null ? '' : `${n} video${n === 1 ? '' : 's'}`)),
       m.cfg.shareWhat === 'playlists' ? playlistBox : '',
       addresses(),
-      h('ol', { class: 'phvr-steps' }, ...(m.cfg.player === 'heresphere'
-        ? [
-            h('li', {}, 'In HereSphere, open its web browser (the globe).'),
-            h('li', {}, 'Type the address above and open it. HereSphere shows your videos as its library; bookmark it.'),
-            h('li', {}, 'Play one there: its scripts load in HereSphere too, and with the headset connected above, playhound drives your device.'),
-          ]
-        : [
-            h('li', {}, 'In DeoVR, open its browser.'),
-            h('li', {}, 'Type the address above. DeoVR lists your videos; bookmark it.'),
-            h('li', {}, 'Play one there: with the headset connected above, playhound drives your device.'),
-          ])),
-      h('p', { class: 'phvr-muted' }, v ? `The headset last asked ${ago(v.at)}, from ${v.remote.replace(/^::ffff:/, '')}.` : 'The headset hasn\'t asked yet.'),
+      steps,
+      asked,
       h('p', { class: 'phvr-muted' }, 'Anyone on your network with this address can browse what is shared, while playhound is open.'),
     )
     if (m.cfg.shareWhat === 'playlists')
@@ -383,7 +432,7 @@ export function mountPanel(el: HTMLElement, m: Model): () => void {
     h('summary', {}, 'It won\'t connect?'),
     h('ul', {},
       h('li', {}, h('b', {}, 'Same Wi-Fi. '), 'The headset and this computer must be on the same network (not a guest network, not a VPN).'),
-      h('li', {}, h('b', {}, 'The firewall. '), 'The first time, Windows may ask whether playhound may use the network: allow it on private networks. If you said no, allow it in Windows Security → Firewall → Allow an app.'),
+      h('li', {}, h('b', {}, 'The firewall. '), 'The first time, your computer may ask whether playhound may use the network: allow it on private networks. If you said no, allow playhound in the firewall\'s settings (on Windows: Windows Security → Firewall → Allow an app; on a Mac: System Settings → Network → Firewall).'),
       h('li', {}, h('b', {}, 'The timestamp server. '), 'In HereSphere, switch on its timestamp server; the address it shows there is the one to type here. DeoVR answers only while a video is open in its player.'),
       h('li', {}, h('b', {}, 'The address. '), 'The headset\'s address can change when it reconnects; giving it a fixed one in your router helps.'),
       h('li', {}, h('b', {}, 'The desktop app. '), 'Both the connection and the shared library need the playhound desktop app, not a browser tab.'),
@@ -401,6 +450,8 @@ export function mountPanel(el: HTMLElement, m: Model): () => void {
   const tick = setInterval(() => {
     if (m.link.kind === 'retrying')
       renderConn()
+    if (asked.isConnected)
+      renderAsked()
   }, 1000)
   return () => {
     off()
