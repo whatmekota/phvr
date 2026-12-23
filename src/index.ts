@@ -14,6 +14,7 @@ import { mountPanel } from './panel'
 import { commandMessage, CONTROLLABLE, parseStatus } from './protocol'
 import { createLibraryServer } from './server'
 import { FIELDS, PLAYER_NAMES, readConfig } from './settings'
+import { withKit } from './kit'
 import { CSS } from './style'
 import { createThumbnails } from './thumbs'
 
@@ -40,7 +41,7 @@ const FORGET_AFTER_MS = 60_000
 const MINUTE_MS = 60_000
 
 export default function activate(ctx: PluginContext) {
-  ctx.ui.style(CSS)
+  ctx.ui.style(withKit(CSS))
   ctx.ui.settings(FIELDS)
   let cfg: Config = readConfig(ctx.settings.all())
   const listeners = new Set<() => void>()

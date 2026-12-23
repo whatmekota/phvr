@@ -9,6 +9,7 @@ For playhound 2.2.8 and newer, in the desktop app, as before.
 - **Cancel while connecting.** The button said Disconnect before there was a connection. "Try now" no longer moves under the pointer while the seconds count down.
 - **The steps fold away.** "How to open it in HereSphere / DeoVR" is open until the headset has asked once, then closed. A dot beside "last asked" is green while the headset asked within the minute.
 - The firewall help covers a Mac as well as Windows.
+- **Buttons are playhound's own.** They use the app's plugin kit, so they match the app's size, corners and focus ring and follow its theme; on a playhound older than the kit the plugin brings its own copy and looks the same.
 
 ## 0.2.0
 

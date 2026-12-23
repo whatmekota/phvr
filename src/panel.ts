@@ -112,7 +112,7 @@ export function mountPanel(el: HTMLElement, m: Model): () => void {
     }
   })
   player.addEventListener('change', () => m.set('player', player.value))
-  const connBtn = h('button', { class: 'phvr-btn', type: 'button' })
+  const connBtn = h('button', { class: 'ph-btn', type: 'button' })
   connBtn.addEventListener('click', () => {
     save()
     if (m.link.kind === 'off')
@@ -149,7 +149,7 @@ export function mountPanel(el: HTMLElement, m: Model): () => void {
     connKey = key
     // Not there yet: the button gives up the attempt, so it says so.
     connBtn.textContent = l.kind === 'off' ? 'Connect' : l.kind === 'connected' ? 'Disconnect' : 'Cancel'
-    connBtn.classList.toggle('phvr-primary', l.kind === 'off')
+    connBtn.classList.toggle('is-primary', l.kind === 'off')
     connBtn.disabled = !m.socketAvailable
     host.disabled = !m.socketAvailable
     connState.replaceChildren()
@@ -240,11 +240,11 @@ export function mountPanel(el: HTMLElement, m: Model): () => void {
     }
     else if (f.phase === 'dismissed') {
       rows.push(h('div', { class: 'phvr-match' }, h('span', { class: 'phvr-dot phvr-off' }), h('span', {}, 'Not following ', h('b', {}, title ?? 'it'), ': stopped, or something else played here.')))
-      rows.push(h('button', { class: 'phvr-btn', type: 'button', onclick: () => void m.again() }, 'Follow again'))
+      rows.push(h('button', { class: 'ph-btn', type: 'button', onclick: () => void m.again() }, 'Follow again'))
     }
     else if (f.phase === 'refused') {
       rows.push(h('p', { class: 'phvr-warn' }, `playhound couldn't follow ${title ?? 'it'}: it may have left the library, or you kept unsaved script edits.`))
-      rows.push(h('button', { class: 'phvr-btn', type: 'button', onclick: () => void m.again() }, 'Try again'))
+      rows.push(h('button', { class: 'ph-btn', type: 'button', onclick: () => void m.again() }, 'Try again'))
       showPicker = true
     }
     else if (f.phase === 'unmatched') {
@@ -397,7 +397,7 @@ export function mountPanel(el: HTMLElement, m: Model): () => void {
     if (!m.cfg.share) {
       libBody.replaceChildren(
         h('p', { class: 'phvr-muted' }, 'Off: the headset can\'t browse your library.'),
-        h('button', { class: 'phvr-btn', type: 'button', onclick: () => m.set('share', true) }, 'Share it'),
+        h('button', { class: 'ph-btn', type: 'button', onclick: () => m.set('share', true) }, 'Share it'),
       )
       return
     }

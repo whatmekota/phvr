@@ -7,17 +7,12 @@ export const CSS = `
 .phvr-input { flex: 1 1 120px; min-width: 0; height: 30px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg-900, transparent); color: var(--text); font: inherit; }
 .phvr-input:focus { outline: none; border-color: var(--accent); }
 .phvr-input:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft, color-mix(in srgb, var(--accent) 25%, transparent)); }
-.phvr :is(button, a, summary, input[type=checkbox]):focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 1px; }
+.phvr :is(button:not(.ph-btn), a, summary, input[type=checkbox]):focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 1px; }
 .phvr-pick:focus-visible { outline-offset: -2px; }
 .phvr-select { flex: 0 1 auto; padding-right: 4px; }
-.phvr-btn { height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg-800, rgba(255,255,255,.06)); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
-.phvr-btn:hover:not(:disabled) { border-color: var(--accent); }
-.phvr-btn:disabled { opacity: .5; cursor: default; }
-.phvr-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast, #fff); }
 .phvr-link { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; cursor: pointer; }
 .phvr-link:hover { text-decoration: underline; }
 .phvr-conn { margin-top: 8px; flex-wrap: nowrap; align-items: flex-start; }
-.phvr-conn .phvr-btn { flex: none; }
 .phvr-state { flex: 1; min-width: 0; padding-top: 5px; }
 .phvr-state .phvr-dot, .phvr-match .phvr-dot { margin-right: 6px; }
 .phvr-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(-1px); }
