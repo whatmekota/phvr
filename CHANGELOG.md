@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1
+
+For playhound 2.2.8 and newer, in the desktop app, as before.
+
+- **Colours follow the theme.** The status dots and muted text use playhound's own colours; a warning is the theme's text beside an amber bar, where amber words were faint on the light theme.
+- **Keyboard focus shows** on buttons, links, the video list and the address box.
+- **Cancel while connecting.** The button said Disconnect before there was a connection. "Try now" no longer moves under the pointer while the seconds count down.
+- **The steps fold away.** "How to open it in HereSphere / DeoVR" is open until the headset has asked once, then closed. A dot beside "last asked" is green while the headset asked within the minute.
+- The firewall help covers a Mac as well as Windows.
+
 ## 0.2.0
 
 For playhound 2.2.8 and newer (plugin API 7), in the desktop app.

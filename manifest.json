@@ -1,7 +1,7 @@
 {
   "id": "phvr",
   "name": "VR headset",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Follow a video playing in HereSphere or DeoVR and drive your devices from playhound, and browse your library from the headset.",
   "icon": "icon.png",
   "author": "whatmekota",
