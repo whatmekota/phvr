@@ -11,7 +11,9 @@
  * 2. A pick the user made for this path before (kept by fingerprint too, so
  *    it survives the file being renamed or moved on this computer).
  * 3. The file name, then the name without its extension (a copy re-encoded
- *    for the headset), then the name with only letters and digits.
+ *    for the headset), then the name with only letters and digits. From xbvr
+ *    the address is `/api/dms/file/{id}`: xbvr is asked for the real file
+ *    name (GET /api/files/file/{id}), and its name is matched as this.
  * 4. Several videos by that name: the same file in two folders (equal
  *    fingerprints) is one answer; otherwise the one whose length matches.
  * 5. Nothing, or still several: the user picks.
@@ -45,6 +47,8 @@ export interface MatchDeps {
   identifier?: string | null
   /** The library id of one of our own addresses (a media link, or a video in our API), else null. */
   own?: (pathOrUrl: string) => string | null
+  /** xbvr: map a stream's `/api/dms/file/{id}` to its real file name, or null. */
+  xbvr?: (host: string, id: string) => Promise<string | null>
   /** Picks the user made, by headset path (as fileKey gives it). */
   picks?: Readonly<Record<string, Pick>>
   fingerprint?: (id: string) => Promise<string | null>
@@ -107,7 +111,14 @@ export async function matchVideo(d: MatchDeps): Promise<MatchResult> {
       return { kind: 'fingerprint', fingerprint: pick.fingerprint }
   }
 
-  const name = fileNameOf(path)
+  // xbvr sends its own addresses: "…/api/dms/file/12474" asks xbvr for the name.
+  let name = fileNameOf(path)
+  const xbvr = /\/\/([^/]+)\/api\/dms\/file\/(\d+)/.exec(path)
+  if (xbvr && d.xbvr) {
+    const real = await d.xbvr(xbvr[1], xbvr[2])
+    if (real)
+      name = fileNameOf(real)
+  }
   if (!name)
     return { kind: 'none' }
   const tries: ['name' | 'title' | 'loose', (v: MatchVideo) => boolean][] = [

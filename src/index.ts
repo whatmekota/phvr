@@ -183,6 +183,15 @@ export default function activate(ctx: PluginContext) {
         identifier: s.identifier,
         durationS: s.duration,
         own: p => server.own(p),
+        xbvr: async (host, id) => {
+          try {
+            const j = (await (await fetch(`http://${host}/api/files/file/${id}`)).json()) as { filename?: unknown }
+            return typeof j.filename === 'string' ? j.filename : null
+          }
+          catch {
+            return null
+          }
+        },
         picks,
         fingerprint: id => ctx.library.fingerprint(id),
       })
